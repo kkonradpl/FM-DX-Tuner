@@ -14,6 +14,12 @@
    capacitors are added to the bus lines (the speed is limited) */
 #define TUNER_I2C_CLOCK 400000L
 
+/* TEF668X Headless USB board routing (STM32F072):
+   SDA is PB9 and SCL is PB8. The Arduino generic F072 default of
+   PB7/PB6 is not connected to the TEF6687 I2C bus on this board. */
+#define TUNER_I2C_SDA PB9
+#define TUNER_I2C_SCL PB8
+
 /* I2C pull-ups in Arduino AVR driver */
 /* Enable only on Arduino boards modified to 3.3V operation
    For 5V boards use external 10 kΩ pull-ups from SDA and SCL to 3.3V */
@@ -48,26 +54,26 @@
 /* -------------------------------------------------------------------------
    LED configuration
    ----------------------------------------------------------------------- */
-#define LED_ENABLED 0
+#define LED_ENABLED 1
 
-#define LED_COUNT 1
-#define LED_PINS 13
+#define LED_COUNT 2
+#define LED_PINS PA15, PA8
 
-#define LED_ID_POWER 0
-//#define LED_ID_COMMAND 1
+#define LED_ID_POWER   0
+#define LED_ID_COMMAND 1
 /* ----------------------------------------------------------------------- */
 
 
 /* -----------------------------------------------------------------------
    Antenna switch configuration
    ----------------------------------------------------------------------- */
-#define ANTENNA_ENABLED 0
+#define ANTENNA_ENABLED 1
 
 /* Antenna driver (available drivers: Antenna, AntennaBCD) */
-#define ANTENNA_DRIVER Antenna
+#define ANTENNA_DRIVER AntennaBCD
 
-#define ANTENNA_COUNT 4
-#define ANTENNA_PINS  8, 9, 10, 11
+#define ANTENNA_COUNT 2
+#define ANTENNA_PINS  PB6
 
 /* Delay of the antenna switch [miliseconds] */
 #define ANTENNA_SWITCH_DELAY 50
@@ -77,9 +83,9 @@
 /* -----------------------------------------------------------------------
    Rotator controller configuration
    ----------------------------------------------------------------------- */
-#define ROTATOR_ENABLED 0
-#define ROTATOR_PIN_CW  6
-#define ROTATOR_PIN_CCW 7
+#define ROTATOR_ENABLED 1
+#define ROTATOR_PIN_CW  PB4
+#define ROTATOR_PIN_CCW PB5
 
 /* Automatic rotator stop after specified time [seconds] */
 #define ROTATOR_TIMEOUT 90

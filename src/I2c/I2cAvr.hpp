@@ -36,6 +36,8 @@ public:
     bool busRestartWrite(uint8_t address);
     bool busRestartRead(uint8_t address, uint8_t length);
 
+    void clearStatus(void) { transferOk = true; }
+    bool getStatus(void) const { return transferOk; }
     void busStop(void);
 
 protected:
@@ -44,6 +46,7 @@ protected:
 private:
     TwiMaster bus{TUNER_AVR_PULLUP};
     uint8_t readLength;
+    bool transferOk = true;
 };
 
 #endif

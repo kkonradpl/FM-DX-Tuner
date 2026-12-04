@@ -14,6 +14,12 @@
    capacitors are added to the bus lines (the speed is limited) */
 #define TUNER_I2C_CLOCK 400000L
 
+/* TEF668X Headless USB board routing (STM32F072):
+   SDA is PB9 and SCL is PB8. The Arduino generic F072 default of
+   PB7/PB6 is not connected to the TEF6687 I2C bus on this board. */
+#define TUNER_I2C_SDA PB9
+#define TUNER_I2C_SCL PB8
+
 /* I2C pull-ups in Arduino AVR driver */
 /* Enable only on Arduino boards modified to 3.3V operation
    For 5V boards use external 10 kΩ pull-ups from SDA and SCL to 3.3V */

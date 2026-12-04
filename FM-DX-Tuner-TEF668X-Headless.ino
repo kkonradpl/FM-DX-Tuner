@@ -84,12 +84,14 @@ void loop()
 
     PlatformDriver_PostSetup();
 
-    bool status;
-    do
+    /* Wait for the host startup command once. If the tuner is not ready,
+       retry initialization instead of waiting for a second 'x' that the
+       host normally never sends. Incoming host commands remain buffered. */
+    dispatcher.await();
+    while (!tuner.start())
     {
-        dispatcher.await();
-        status = tuner.start(); 
-    } while (!status);
+        delay(250);
+    }
 
 #if AUDIO_I2S_ENABLED
     I2sDriver_Start();

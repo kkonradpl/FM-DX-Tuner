@@ -30,7 +30,13 @@ I2cWire::I2cWire(uint8_t _address) : address(_address >> 1)
 void
 I2cWire::init(void)
 {
+#if defined(ARDUINO_ARCH_STM32) && defined(TUNER_I2C_SDA) && defined(TUNER_I2C_SCL)
+    Wire.setSDA(TUNER_I2C_SDA);
+    Wire.setSCL(TUNER_I2C_SCL);
     Wire.begin();
+#else
+    Wire.begin();
+#endif
     Wire.setClock(TUNER_I2C_CLOCK);
 #ifdef ARDUINO_ARCH_ESP32
     /* Decrease I2C bus inteference */
@@ -42,6 +48,8 @@ I2cWire::init(void)
 bool
 I2cWire::busStartWrite()
 {
+    this->transferOk = true;
+    this->readInProgress = false;
     Wire.beginTransmission(this->address);
     return true;
 }
@@ -49,41 +57,91 @@ I2cWire::busStartWrite()
 bool
 I2cWire::busStartRead(uint8_t length)
 {
-    Wire.requestFrom(address, length, (uint8_t)true);
-    return true;
+    this->transferOk = true;
+    this->readInProgress = true;
+    const size_t received = Wire.requestFrom(this->address, length, (uint8_t)true);
+    if (received != length)
+    {
+        this->transferOk = false;
+    }
+    return received == length;
 }
 
 bool
 I2cWire::busWrite(uint8_t data)
 {
-    return Wire.write(data) == 1;
+    const bool ok = (Wire.write(data) == 1);
+    this->transferOk = this->transferOk && ok;
+    return ok;
 }
 
 uint8_t
 I2cWire::busRead()
 {
-    return Wire.read();
+    const int value = Wire.read();
+    if (value < 0)
+    {
+        this->transferOk = false;
+        return 0;
+    }
+    return (uint8_t)value;
 }
 
 bool
 I2cWire::busRestartWrite(uint8_t address)
 {
-    Wire.endTransmission(false);
+    if (Wire.endTransmission(false) != 0)
+    {
+        this->transferOk = false;
+    }
     Wire.beginTransmission(address);
-    return true;
+    this->readInProgress = false;
+    return this->transferOk;
 }
 
 bool
 I2cWire::busRestartRead(uint8_t address,
                         uint8_t length)
 {
-    Wire.endTransmission(false);
-    Wire.requestFrom(address, length, (uint8_t)true);
-    return true;
+    if (Wire.endTransmission(false) != 0)
+    {
+        this->transferOk = false;
+    }
+    this->readInProgress = true;
+    const size_t received = Wire.requestFrom(address, length, (uint8_t)true);
+    if (received != length)
+    {
+        this->transferOk = false;
+    }
+    return this->transferOk;
+}
+
+void
+I2cWire::clearStatus(void)
+{
+    this->transferOk = true;
+    this->readInProgress = false;
+}
+
+bool
+I2cWire::getStatus(void) const
+{
+    return this->transferOk;
 }
 
 void
 I2cWire::busStop(void)
 {
-    Wire.endTransmission();
+    /* Wire.requestFrom(..., true) already terminates the read with STOP.
+       Calling endTransmission() after a read would start a spurious empty write. */
+    if (this->readInProgress)
+    {
+        this->readInProgress = false;
+        return;
+    }
+
+    if (Wire.endTransmission() != 0)
+    {
+        this->transferOk = false;
+    }
 }

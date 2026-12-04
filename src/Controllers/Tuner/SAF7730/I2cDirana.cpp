@@ -17,7 +17,7 @@
 #include <Arduino.h>
 #include "I2cDirana.hpp"
 
-#ifdef ARDUINO_ARCH_AVR
+#if defined(ARDUINO_ARCH_AVR) || defined(ARDUINO_ARCH_STM32)
 #include <avr/pgmspace.h>
 #else
 #include <pgmspace.h>

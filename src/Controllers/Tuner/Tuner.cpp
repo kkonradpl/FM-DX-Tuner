@@ -251,7 +251,7 @@ Tuner::cbMode(Controller *instance,
     const Mode value = (Mode)atol(args);
 
     const uint32_t prevFrequency = tuner->driver.getFrequency();
-    const uint32_t prevStep = tuner->driver.getFrequency();
+    const uint32_t prevStep = tuner->driver.getStep();
     if (tuner->driver.setMode(value))
     {
         tuner->clear();
