@@ -29,7 +29,8 @@ Dispatcher::setup()
 void
 Dispatcher::hello()
 {
-    this->stream.flush();
+    /* Do not flush the input stream here: on the STM32 USB CDC stream,
+       flush() discards RX data and could drop commands sent just after 'x'. */
     this->stream.print("\nOK\n");
 }
 

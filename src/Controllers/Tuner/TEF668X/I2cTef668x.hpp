@@ -24,10 +24,10 @@ class I2cTef668x : public I2cDriver
 public:
     I2cTef668x(uint8_t address) : I2cDriver(address) {};
     
-    void read(uint8_t module, uint8_t command, uint8_t length, uint16_t *bufferOut);
-    void write(uint8_t module, uint8_t command, uint8_t length, ...);
-    void writePatch(const uint8_t *data, size_t dataLen);
-    void writeConfig(const uint8_t *data);
+    bool read(uint8_t module, uint8_t command, uint8_t length, uint16_t *bufferOut);
+    bool write(uint8_t module, uint8_t command, uint8_t length, ...);
+    bool writePatch(const uint8_t *data, size_t dataLen);
+    bool writeConfig(const uint8_t *data);
 };
 
 #endif

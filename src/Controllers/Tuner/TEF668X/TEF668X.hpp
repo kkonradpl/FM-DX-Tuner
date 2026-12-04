@@ -58,15 +58,15 @@ public:
     const char* getName() override;
 
 private:
-    void setFrequencyFM(uint32_t value, TuneFlags flags);
-    void setFrequencyAM(uint32_t value, TuneFlags flags);
+    bool setFrequencyFM(uint32_t value, TuneFlags flags);
+    bool setFrequencyAM(uint32_t value, TuneFlags flags);
 
-    State readState();
-    void readVersion();
+    bool readState(State &state);
+    bool readVersion();
     void readQuality();
     void readRds();
     bool readStereo();
-    void patch();
+    bool patch();
 
     I2cTef668x i2c{LITHIO_I2C};
     char tuner[16];

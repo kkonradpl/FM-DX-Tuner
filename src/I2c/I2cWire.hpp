@@ -31,11 +31,17 @@ public:
     
     bool busRestartWrite(uint8_t address);
     bool busRestartRead(uint8_t address, uint8_t length);
-    
+
+    void clearStatus(void);
+    bool getStatus(void) const;
     void busStop(void);
 
 protected:
     const uint8_t address;
+
+private:
+    bool transferOk = true;
+    bool readInProgress = false;
 };
 
 #endif

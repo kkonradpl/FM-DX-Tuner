@@ -28,20 +28,28 @@ I2cAvr::init(void)
 bool
 I2cAvr::busStartWrite(void)
 {
-    return bus.start(this->address | I2C_WRITE);
+    this->transferOk = true;
+    const bool ok = bus.start(this->address | I2C_WRITE);
+    this->transferOk = this->transferOk && ok;
+    return ok;
 }
 
 bool
 I2cAvr::busStartRead(uint8_t length)
 {
+    this->transferOk = true;
     this->readLength = length;
-    return bus.start(this->address | I2C_READ);
+    const bool ok = bus.start(this->address | I2C_READ);
+    this->transferOk = this->transferOk && ok;
+    return ok;
 }
 
 bool
 I2cAvr::busWrite(uint8_t data)
 {
-    return bus.write(data);
+    const bool ok = bus.write(data);
+    this->transferOk = this->transferOk && ok;
+    return ok;
 }
 
 uint8_t
@@ -54,7 +62,9 @@ I2cAvr::busRead(void)
 bool
 I2cAvr::busRestartWrite(uint8_t address)
 {
-    return bus.restart(address | I2C_WRITE);
+    const bool ok = bus.restart(address | I2C_WRITE);
+    this->transferOk = this->transferOk && ok;
+    return ok;
 }
 
 bool
@@ -62,7 +72,9 @@ I2cAvr::busRestartRead(uint8_t address,
                        uint8_t length)
 {
     this->readLength = length;
-    return bus.restart(address | I2C_READ);
+    const bool ok = bus.restart(address | I2C_READ);
+    this->transferOk = this->transferOk && ok;
+    return ok;
 }
 
 void
